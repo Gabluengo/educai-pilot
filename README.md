@@ -1,31 +1,30 @@
-# 🎓 Edutech AI: Pearson Edexcel A-Level Math Tutor
+# Edutech · Piloto Química 2º Bachillerato
 
-Un prototipo de plataforma educativa nativa en IA diseñada para guiar a estudiantes a través del syllabus de **Pearson Edexcel International A-Level Mathematics**.
+Web online (no app instalable) para que un alumno practique con un banco de ejercicios revisado por el profesor.
+Piloto: Química de 2º de Bachillerato (LOMLOE), orientada a la PAU de Madrid. El diseño completo está en la especificación del proyecto.
 
-## 🚀 Estado del Proyecto: Semana 1 (Cimientos)
-Actualmente, la plataforma cuenta con una arquitectura de datos jerárquica y una interfaz funcional para la navegación de contenidos.
+**Sin API de IA en el piloto.** Los ejercicios los genera el profesor con su skill de Claude (dentro de su suscripción), los sube como `.json` (o `.zip` con SVG) en `/profesor/importar` y entran «en revisión» hasta que los publica.
 
-### ✅ Logros Alcanzados
-- **Estructura de Datos Pro:** Implementación en Supabase (PostgreSQL) con jerarquía de 4 niveles: *Curriculum > Units > Topics > Sub-topics*.
-- **Navegación Dinámica:** Frontend en Streamlit que filtra contenidos en tiempo real desde la base de datos.
-- **Modo Clase:** Interfaz dedicada para la interacción alumno-tutor por cada subtema.
-- **Seguridad:** Gestión de credenciales mediante variables de entorno (`.env`) y control de versiones con Git.
-- **Gobernanza:** Inclusión de `content_guidelines` en la base de datos para restringir y guiar el comportamiento de la IA.
-- **Integración de LLM (Groq Cloud):** Implementación de Llama-3.3-70b-versatile como motor de tutoría.
-- **System Prompt Dinámico:** Creación de una arquitectura que inyecta `content_guidelines` de Supabase en el contexto de la IA según el subtema seleccionado.
-- **Gestión de Memoria:** Implementación de historial de conversación en `st.session_state` para mantener el hilo pedagógico.
-- **Renderizado Matemático:** Soporte para fórmulas en formato LaTeX integrado en el chat.
+## Stack
+Next.js 15 (App Router) + TypeScript + Tailwind · KaTeX con mhchem · Supabase (Postgres, Auth, RLS; región UE) · Vercel.
 
-## 🛠️ Stack Tecnológico
-- **Lenguaje:** Python 3.11
-- **Web Framework:** Streamlit
-- **Base de Datos:** Supabase (PostgreSQL)
-- **Entorno:** Miniconda
-- **IA (Próximamente):** Integración con LLMs vía LangChain / Groq.
+## Puesta en marcha
+1. `cp .env.example .env.local` y rellena las claves de Supabase.
+2. En Supabase (SQL editor): ejecuta `supabase/migrations/0001_init.sql` y después `supabase/seed.sql` (temario de 12 temas).
+3. Crea tu usuario (Auth > Users) y márcalo como profesor:
+   `update public.profiles set rol = 'profesor' where email = 'tu@correo';`
+   y dale acceso: `insert into public.acceso_asignaturas select p.id, n.id from public.profiles p, public.nodos_temario n where p.rol='profesor' and n.slug='quimica-2bach-es';`
+4. En Auth > URL Configuration añade `NEXT_PUBLIC_SITE_URL/auth/callback` como redirect.
+5. `npm install && npm run dev`.
 
-## 📋 Requisitos Previos
-- Entorno Conda activo.
-- Archivo `.env` con `SUPABASE_URL` y `SUPABASE_KEY`.
+Tests: `npm test` · Tipos: `npm run lint`.
 
----
-*Este proyecto es parte de un plan de desarrollo de 12 semanas para crear un tutor de IA ético y pedagógicamente alineado.*
+## Estructura
+- `src/app/alumno` — panel, lista por tema (filtros), resolutor de ejercicios.
+- `src/app/profesor` — panel, importar JSON, revisión y publicación, progreso y reportes, invitar alumnos.
+- `src/lib/exercise-schema.ts` — validación del formato del archivo (ver `docs/formato-ejercicios.md`).
+- `src/lib/check-answer.ts` — corrección numérica (con margen %) y de opción múltiple.
+- `supabase/` — esquema con seguridad por fila y temario inicial.
+- `examples/ejercicios-ejemplo.json` — ejemplo válido (tema 3, Lewis).
+
+El prototipo anterior (Streamlit + Groq, Matemáticas IAL Edexcel) se sustituye; sigue en el historial de git.
