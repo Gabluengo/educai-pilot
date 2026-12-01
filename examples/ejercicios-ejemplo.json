@@ -1,0 +1,42 @@
+{
+  "formato": 1,
+  "asignatura": "quimica-2bach-es",
+  "ejercicios": [
+    {
+      "ref": "Q2B-T3-001",
+      "tema": 3,
+      "subtema": "Estructuras de Lewis",
+      "tipo": "cuestion",
+      "dificultad": 2,
+      "origen": { "tipo": "ia" },
+      "comprobacion": "coincide",
+      "enunciado": "Para la molécula de $\\ce{NH3}$:",
+      "apartados": [
+        {
+          "letra": "a",
+          "enunciado": "¿Cuántos pares de electrones no enlazantes tiene el átomo central?",
+          "puntos": 0.5,
+          "respuesta": { "tipo": "numerica", "valor": 1, "unidad": "", "margen_pct": 0 },
+          "pistas": ["Cuenta los electrones de valencia del nitrógeno.", "Tres de ellos forman enlaces con el hidrógeno."],
+          "solucion": "El N tiene 5 electrones de valencia. Tres forman los enlaces N–H y quedan 2, es decir, 1 par no enlazante."
+        },
+        {
+          "letra": "b",
+          "enunciado": "Según la TRPECV, ¿cuál es su geometría molecular?",
+          "puntos": 0.5,
+          "respuesta": { "tipo": "opcion", "opciones": ["Plana trigonal", "Pirámide trigonal", "Tetraédrica", "Angular"], "correcta": 1 },
+          "pistas": ["Alrededor del N hay cuatro pares de electrones, pero uno no enlaza."],
+          "solucion": "Hay 4 pares alrededor del N (geometría electrónica tetraédrica). Con un par libre, la geometría molecular es pirámide trigonal."
+        },
+        {
+          "letra": "c",
+          "enunciado": "Justifica si la molécula es polar.",
+          "puntos": 1,
+          "respuesta": { "tipo": "abierta" },
+          "pistas": ["¿Se anulan los momentos dipolares de los enlaces N–H?"],
+          "solucion": "Los enlaces N–H son polares y, al ser la molécula piramidal, sus momentos dipolares no se anulan: es polar."
+        }
+      ]
+    }
+  ]
+}
