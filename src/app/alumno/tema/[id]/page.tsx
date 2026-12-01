@@ -23,7 +23,7 @@ export default async function Tema({ params, searchParams }: {
       <Link href="/alumno" className="text-sm underline">← Temas</Link>
       <h1 className="mt-2 text-2xl font-bold">{tema?.nombre}</h1>
       <div className="mt-4 flex flex-wrap gap-2 text-sm">
-        {["1", "2", "3"].map((d) => <Link key={d} href={enlace({ dificultad: d })} className="rounded border px-2 py-1">Dificultad {d}</Link>)}
+        {["1", "2", "3", "4", "5"].map((d) => <Link key={d} href={enlace({ dificultad: d })} className="rounded border px-2 py-1">N{d}</Link>)}
         <Link href={enlace({ origen: "pau" })} className="rounded border px-2 py-1">PAU</Link>
         <Link href={enlace({ origen: "practica" })} className="rounded border px-2 py-1">Práctica</Link>
         <Link href="?" className="rounded border px-2 py-1">Quitar filtros</Link>
@@ -32,7 +32,7 @@ export default async function Tema({ params, searchParams }: {
         {(ejercicios ?? []).map((e) => (
           <li key={e.id}>
             <Link href={`/alumno/ejercicio/${e.id}`} className="block rounded border bg-white p-3 hover:border-slate-900">
-              <div className="text-xs text-slate-500">{e.ref} · dificultad {e.dificultad} · {(e.origen as { tipo: string }).tipo === "pau" ? "PAU" : "Práctica"}{hechos.has(e.id) && " · ✓ intentado"}</div>
+              <div className="text-xs text-slate-500">{e.ref} · N{e.dificultad} · {(e.origen as { tipo: string }).tipo === "pau" ? "PAU" : "Práctica"}{hechos.has(e.id) && " · ✓ intentado"}</div>
               <div className="mt-1 line-clamp-2"><Texto>{e.enunciado}</Texto></div>
             </Link>
           </li>

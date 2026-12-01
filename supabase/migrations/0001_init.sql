@@ -66,7 +66,7 @@ create table public.ejercicios (
   ref text not null unique,                       -- p. ej. Q2B-T3-001
   nodo_id uuid not null references public.nodos_temario (id),
   tipo text not null check (tipo in ('problema', 'cuestion', 'formulacion')),
-  dificultad smallint not null check (dificultad between 1 and 3),
+  dificultad smallint not null check (dificultad between 1 and 5),  -- N1..N5
   enunciado text not null,
   apartados jsonb not null,                       -- ver docs/formato-ejercicios.md
   origen jsonb not null,                          -- {tipo: pau|ia|propio, ...}
@@ -92,11 +92,21 @@ end $$;
 create trigger ejercicios_tocar before update on public.ejercicios
   for each row execute function public.tocar_ejercicio();
 
+-- Tarea: conjunto de ejercicios con título y fecha de entrega para un alumno (bloque `tarea` del JSON).
+create table public.tareas (
+  id uuid primary key default gen_random_uuid(),
+  alumno_id uuid not null references public.profiles (id) on delete cascade,
+  titulo text not null,
+  fecha_entrega date not null,
+  creado_en timestamptz not null default now(),
+  unique (alumno_id, titulo)
+);
+
 create table public.asignaciones (
   id uuid primary key default gen_random_uuid(),
   ejercicio_id uuid not null references public.ejercicios (id) on delete cascade,
   alumno_id uuid not null references public.profiles (id) on delete cascade,
-  fecha_limite date,
+  tarea_id uuid references public.tareas (id) on delete cascade,
   creado_en timestamptz not null default now(),
   unique (ejercicio_id, alumno_id)
 );
@@ -172,6 +182,7 @@ alter table public.nodos_temario enable row level security;
 alter table public.acceso_asignaturas enable row level security;
 alter table public.fuentes enable row level security;
 alter table public.ejercicios enable row level security;
+alter table public.tareas enable row level security;
 alter table public.asignaciones enable row level security;
 alter table public.eventos enable row level security;
 alter table public.intentos enable row level security;
@@ -199,6 +210,9 @@ create policy fuentes_profesor on public.fuentes for all using (public.es_profes
 create policy ejercicios_alumno on public.ejercicios for select using (estado = 'publicado');
 create policy ejercicios_profesor on public.ejercicios for all using (public.es_profesor()) with check (public.es_profesor());
 
+create policy tareas_propias on public.tareas for select using (alumno_id = auth.uid() or public.es_profesor());
+create policy tareas_profesor on public.tareas for all using (public.es_profesor()) with check (public.es_profesor());
+
 create policy asignaciones_propias on public.asignaciones for select using (alumno_id = auth.uid() or public.es_profesor());
 create policy asignaciones_profesor on public.asignaciones for all using (public.es_profesor()) with check (public.es_profesor());
 
@@ -217,3 +231,11 @@ create policy reportes_profesor on public.reportes for update using (public.es_p
 
 create policy encuesta_propia on public.encuesta_final for all using (alumno_id = auth.uid()) with check (alumno_id = auth.uid());
 create policy encuesta_profesor on public.encuesta_final for select using (public.es_profesor());
+
+-- ---------- Imágenes SVG de los ejercicios (subidas desde un .zip) ----------
+-- Bucket público de lectura: son diagramas sin datos personales, con ruta <ref>/<archivo>.
+insert into storage.buckets (id, name, public) values ('ejercicios', 'ejercicios', true)
+  on conflict (id) do nothing;
+create policy ejercicios_img_profesor on storage.objects for all
+  using (bucket_id = 'ejercicios' and public.es_profesor())
+  with check (bucket_id = 'ejercicios' and public.es_profesor());

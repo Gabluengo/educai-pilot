@@ -3,24 +3,30 @@ import { useState, useTransition } from "react";
 import { Texto } from "@/components/Texto";
 import { comprobar, type Veredicto } from "@/lib/check-answer";
 import type { Apartado } from "@/lib/exercise-schema";
-import { guardarIntento, registrarEvento, reportar, valorar } from "./acciones";
+import * as real from "@/app/alumno/ejercicio/[id]/acciones";
 
-type Props = { ejercicio: { id: string; ref: string; enunciado: string; apartados: Apartado[] } };
+// En la vista previa del profesor no se guarda nada.
+const nada = { guardarIntento: async () => ({ ok: true }), registrarEvento: async () => {}, reportar: async () => ({ ok: true }), valorar: async () => {} };
 
-export function Resolutor({ ejercicio }: Props) {
+type Props = { ejercicio: { id: string; ref: string; enunciado: string; apartados: Apartado[] }; previa?: boolean };
+
+export function Resolutor({ ejercicio, previa = false }: Props) {
+  const acc = previa ? nada : real;
   return (
     <div className="mt-2">
       <h1 className="text-xl font-bold">{ejercicio.ref}</h1>
       <p className="mt-3"><Texto>{ejercicio.enunciado}</Texto></p>
       <div className="mt-6 space-y-6">
-        {ejercicio.apartados.map((a) => <ApartadoCard key={a.letra} ejercicioId={ejercicio.id} a={a} />)}
+        {ejercicio.apartados.map((a) => <ApartadoCard key={a.letra} ejercicioId={ejercicio.id} a={a} acc={acc} />)}
       </div>
-      <Cierre ejercicioId={ejercicio.id} />
+      <Cierre ejercicioId={ejercicio.id} acc={acc} />
     </div>
   );
 }
 
-function ApartadoCard({ ejercicioId, a }: { ejercicioId: string; a: Apartado }) {
+type Acc = typeof real | typeof nada;
+
+function ApartadoCard({ ejercicioId, a, acc }: { ejercicioId: string; a: Apartado; acc: Acc }) {
   const [entrada, setEntrada] = useState("");
   const [opcion, setOpcion] = useState<number | null>(null);
   const [veredicto, setVeredicto] = useState<Veredicto | null>(null);
@@ -33,17 +39,17 @@ function ApartadoCard({ ejercicioId, a }: { ejercicioId: string; a: Apartado }) 
   const pedirPista = () => {
     if (pistas >= a.pistas.length) return;
     setPistas(pistas + 1);
-    start(() => { registrarEvento(ejercicioId, "pedir_pista", a.letra); });
+    start(() => { acc.registrarEvento(ejercicioId, "pedir_pista", a.letra); });
   };
   const verSolucion = () => {
     setSolucion(true);
-    start(() => { registrarEvento(ejercicioId, "ver_solucion", a.letra); });
+    start(() => { acc.registrarEvento(ejercicioId, "ver_solucion", a.letra); });
   };
   const verificar = () => {
     const v = comprobar(r, r.tipo === "opcion" ? opcion : entrada);
     setVeredicto(v);
     start(() => {
-      guardarIntento({
+      acc.guardarIntento({
         ejercicioId, apartado: a.letra, respuesta: r.tipo === "opcion" ? opcion : entrada,
         resultado: v === "correcto" ? "correcto" : "incorrecto", pistas, vioSolucion: solucion, comoFue: null,
       });
@@ -52,7 +58,7 @@ function ApartadoCard({ ejercicioId, a }: { ejercicioId: string; a: Apartado }) 
   const autoevaluar = (comoFue: "bien" | "con_ayuda" | "mal") => {
     setAnotado(true);
     start(() => {
-      guardarIntento({ ejercicioId, apartado: a.letra, respuesta: null, resultado: "autoevaluado", pistas, vioSolucion: true, comoFue });
+      acc.guardarIntento({ ejercicioId, apartado: a.letra, respuesta: null, resultado: "autoevaluado", pistas, vioSolucion: true, comoFue });
     });
   };
 
@@ -102,7 +108,7 @@ function ApartadoCard({ ejercicioId, a }: { ejercicioId: string; a: Apartado }) 
   );
 }
 
-function Cierre({ ejercicioId }: { ejercicioId: string }) {
+function Cierre({ ejercicioId, acc }: { ejercicioId: string; acc: Acc }) {
   const [comentario, setComentario] = useState("");
   const [msg, setMsg] = useState("");
   const [, start] = useTransition();
@@ -112,10 +118,10 @@ function Cierre({ ejercicioId }: { ejercicioId: string }) {
       <textarea value={comentario} onChange={(e) => setComentario(e.target.value)} placeholder="Comentario, duda o error (opcional)"
         className="mt-2 w-full rounded border p-2" rows={2} />
       <div className="mt-2 flex flex-wrap gap-2">
-        <button onClick={() => start(async () => { await valorar(ejercicioId, 1, comentario); setMsg("Gracias."); })} className="rounded border px-3 py-1">👍</button>
-        <button onClick={() => start(async () => { await valorar(ejercicioId, -1, comentario); setMsg("Gracias."); })} className="rounded border px-3 py-1">👎</button>
-        <button onClick={() => start(async () => { const r = await reportar(ejercicioId, "error", comentario); setMsg(r.ok ? "Error reportado; Gabriel lo revisará." : "Escribe qué error has visto."); })} className="rounded border px-3 py-1">Reportar error</button>
-        <button onClick={() => start(async () => { const r = await reportar(ejercicioId, "duda", comentario); setMsg(r.ok ? "Duda enviada." : "Escribe tu duda."); })} className="rounded border px-3 py-1">Enviar duda</button>
+        <button onClick={() => start(async () => { await acc.valorar(ejercicioId, 1, comentario); setMsg("Gracias."); })} className="rounded border px-3 py-1">👍</button>
+        <button onClick={() => start(async () => { await acc.valorar(ejercicioId, -1, comentario); setMsg("Gracias."); })} className="rounded border px-3 py-1">👎</button>
+        <button onClick={() => start(async () => { const r = await acc.reportar(ejercicioId, "error", comentario); setMsg(r.ok ? "Error reportado; Gabriel lo revisará." : "Escribe qué error has visto."); })} className="rounded border px-3 py-1">Reportar error</button>
+        <button onClick={() => start(async () => { const r = await acc.reportar(ejercicioId, "duda", comentario); setMsg(r.ok ? "Duda enviada." : "Escribe tu duda."); })} className="rounded border px-3 py-1">Enviar duda</button>
       </div>
       {msg && <p className="mt-2 text-emerald-700">{msg}</p>}
     </section>

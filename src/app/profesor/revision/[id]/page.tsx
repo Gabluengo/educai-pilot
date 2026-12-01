@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { requerirPerfil } from "@/lib/auth";
 import { Texto } from "@/components/Texto";
+import { Resolutor } from "@/components/Resolutor";
 import type { Apartado } from "@/lib/exercise-schema";
 
 async function cambiarEstado(formData: FormData) {
@@ -25,8 +26,12 @@ export default async function RevisarEjercicio({ params }: { params: Promise<{ i
       <Link href="/profesor/revision" className="text-sm underline">← Pendientes</Link>
       <h1 className="mt-2 text-xl font-bold">{e.ref} <span className="text-sm font-normal text-slate-500">· {e.estado}</span></h1>
       {e.comprobacion === "no coincide" && <p className="mt-2 rounded bg-amber-100 p-2 text-sm">⚠ Las dos resoluciones de la skill no coinciden. Comprueba la solución.</p>}
-      <p className="mt-4"><Texto>{e.enunciado}</Texto></p>
-      <div className="mt-4 space-y-4">
+      <h2 className="mt-6 text-sm font-semibold uppercase text-slate-500">Vista previa (como la verá el alumno · no guarda nada)</h2>
+      <div className="mt-2 rounded border-2 border-dashed p-4">
+        <Resolutor previa ejercicio={{ id: e.id, ref: e.ref, enunciado: e.enunciado, apartados }} />
+      </div>
+      <h2 className="mt-8 text-sm font-semibold uppercase text-slate-500">Respuestas y soluciones</h2>
+      <div className="mt-2 space-y-4">
         {apartados.map((a) => (
           <section key={a.letra} className="rounded border bg-white p-3 text-sm">
             <div className="font-semibold">{a.letra}) <Texto>{a.enunciado}</Texto> ({a.puntos} p)</div>

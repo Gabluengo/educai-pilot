@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requerirPerfil } from "@/lib/auth";
 import type { Apartado } from "@/lib/exercise-schema";
-import { Resolutor } from "./Resolutor";
+import { Resolutor } from "@/components/Resolutor";
 
 export default async function PaginaEjercicio({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

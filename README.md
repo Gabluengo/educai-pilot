@@ -3,7 +3,7 @@
 Web online (no app instalable) para que un alumno practique con un banco de ejercicios revisado por el profesor.
 Piloto: Química de 2º de Bachillerato (LOMLOE), orientada a la PAU de Madrid. El diseño completo está en la especificación del proyecto.
 
-**Sin API de IA en el piloto.** Los ejercicios los genera el profesor con su skill de Claude (dentro de su suscripción), los sube como JSON en `/profesor/importar` y entran «en revisión» hasta que los publica.
+**Sin API de IA en el piloto.** Los ejercicios los genera el profesor con su skill de Claude (dentro de su suscripción), los sube como `.json` (o `.zip` con SVG) en `/profesor/importar` y entran «en revisión» hasta que los publica.
 
 ## Stack
 Next.js 15 (App Router) + TypeScript + Tailwind · KaTeX con mhchem · Supabase (Postgres, Auth, RLS; región UE) · Vercel.

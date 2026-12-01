@@ -1,33 +1,65 @@
 "use server";
 import { requerirPerfil } from "@/lib/auth";
-import { archivoEjerciciosSchema } from "@/lib/exercise-schema";
+import { leerArchivo, reescribirImagenes, validar } from "@/lib/import";
 
-export type ResultadoImportacion = { ok: boolean; mensajes: string[] };
+export type ResultadoImportacion = { ok: boolean; mensajes: string[]; avisos?: string[] };
 
 export async function importarEjercicios(_prev: ResultadoImportacion | null, formData: FormData): Promise<ResultadoImportacion> {
   const { supabase } = await requerirPerfil("profesor");
   const archivo = formData.get("archivo");
-  const texto = archivo instanceof File && archivo.size > 0 ? await archivo.text() : String(formData.get("texto") ?? "");
-  let json: unknown;
-  try { json = JSON.parse(texto); } catch { return { ok: false, mensajes: ["El archivo no es un JSON válido."] }; }
+  const bytes = archivo instanceof File && archivo.size > 0
+    ? new Uint8Array(await archivo.arrayBuffer())
+    : new TextEncoder().encode(String(formData.get("texto") ?? ""));
 
-  const parsed = archivoEjerciciosSchema.safeParse(json);
-  if (!parsed.success) {
-    return { ok: false, mensajes: parsed.error.issues.slice(0, 15).map((i) => `${i.path.join(".")}: ${i.message}`) };
-  }
-  const { asignatura, ejercicios } = parsed.data;
+  // 1) Todo se comprueba antes de guardar nada.
+  const lectura = leerArchivo(bytes);
+  if (lectura.json === undefined) return { ok: false, mensajes: lectura.errores };
+  const { datos, errores } = validar(lectura.json, lectura.imagenes);
+  const todos = [...lectura.errores, ...errores];
+  if (!datos || todos.length) return { ok: false, mensajes: ["No se ha guardado nada. Corrige esto y vuelve a subir:", ...todos] };
 
+  const { asignatura, ejercicios, tarea } = datos;
   const { data: asig } = await supabase.from("nodos_temario").select("id").eq("slug", asignatura).eq("nivel", "asignatura").single();
-  if (!asig) return { ok: false, mensajes: [`No existe la asignatura «${asignatura}».`] };
+  if (!asig) return { ok: false, mensajes: [`No se ha guardado nada. No existe la asignatura «${asignatura}».`] };
   const { data: bloques } = await supabase.from("nodos_temario").select("id").eq("parent_id", asig.id);
   const { data: temas } = await supabase.from("nodos_temario").select("id, numero").eq("nivel", "tema").in("parent_id", (bloques ?? []).map((b) => b.id));
   const idTema = new Map((temas ?? []).map((t) => [t.numero, t.id]));
+  const fallos = ejercicios.filter((e) => !idTema.has(e.tema)).map((e) => `${e.ref}: el tema ${e.tema} no existe.`);
 
-  const mensajes: string[] = [];
-  let importados = 0;
+  let alumnoId: string | null = null;
+  if (tarea) {
+    const q = tarea.alumno.trim();
+    const patron = q.replace(/[\\%_]/g, (c) => `\\${c}`); // ilike sin comodines
+    const [porEmail, porNombre] = await Promise.all([
+      supabase.from("profiles").select("id").eq("rol", "alumno").ilike("email", patron),
+      supabase.from("profiles").select("id").eq("rol", "alumno").ilike("nombre", patron),
+    ]);
+    const cand = [...new Map([...(porEmail.data ?? []), ...(porNombre.data ?? [])].map((c) => [c.id, c])).values()];
+    if (cand.length !== 1) fallos.push(`tarea: ${cand.length ? "hay varios alumnos que coinciden con" : "no se encuentra al alumno"} «${q}».`);
+    else alumnoId = cand[0].id;
+  }
+  if (fallos.length) return { ok: false, mensajes: ["No se ha guardado nada.", ...fallos] };
+
+  // 2) Guardado: imágenes, ejercicios (upsert por ref, siempre «en revisión») y tarea.
+  const base = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/ejercicios`;
+  const usadas = new Set<string>();
   for (const e of ejercicios) {
-    const nodo = idTema.get(e.tema);
-    if (!nodo) { mensajes.push(`${e.ref}: el tema ${e.tema} no existe.`); continue; }
+    for (const t of [e.enunciado, ...e.apartados.flatMap((a) => [a.enunciado, a.solucion, ...a.pistas])]) {
+      for (const m of t.matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g)) usadas.add(`${e.ref}\u0000${m[1].split("/").pop()}`);
+    }
+  }
+  for (const u of usadas) {
+    const [ref, nombre] = u.split("\u0000");
+    const { error } = await supabase.storage.from("ejercicios").upload(`${ref}/${nombre}`, lectura.imagenes.get(nombre)!, { upsert: true, contentType: "image/svg+xml" });
+    if (error) return { ok: false, mensajes: [`Error al subir ${nombre}: ${error.message}. Los ejercicios no se han guardado.`] };
+  }
+
+  const { data: previos } = await supabase.from("ejercicios").select("ref, estado").in("ref", ejercicios.map((e) => e.ref));
+  const estadoPrevio = new Map((previos ?? []).map((p) => [p.ref, p.estado]));
+  const avisos: string[] = [];
+  const ids: string[] = [];
+  let nuevos = 0, actualizados = 0;
+  for (const e of ejercicios) {
     let fuente_id: string | null = null;
     if (e.origen.tipo === "pau") {
       const { data: f } = await supabase.from("fuentes")
@@ -35,16 +67,31 @@ export async function importarEjercicios(_prev: ResultadoImportacion | null, for
         .select("id").single();
       fuente_id = f?.id ?? null;
     }
-    const { error } = await supabase.from("ejercicios").insert({
-      ref: e.ref, nodo_id: nodo, tipo: e.tipo, dificultad: e.dificultad, enunciado: e.enunciado,
-      apartados: e.apartados, origen: e.origen, fuente_id, comprobacion: e.comprobacion,
-      estado: "en_revision", notas_profesor: e.notas_profesor ?? (e.subtema ? `Subtema: ${e.subtema}` : null),
-    });
-    if (error) mensajes.push(`${e.ref}: ${error.code === "23505" ? "ya existe (no se sobrescribe)" : error.message}`);
-    else {
-      importados++;
-      if (e.comprobacion === "no coincide") mensajes.push(`${e.ref}: ⚠ las dos resoluciones de la skill no coinciden; revísalo con cuidado.`);
-    }
+    const re = (t: string) => reescribirImagenes(t, e.ref, base);
+    const { data: fila, error } = await supabase.from("ejercicios").upsert({
+      ref: e.ref, nodo_id: idTema.get(e.tema)!, tipo: e.tipo, dificultad: e.dificultad, enunciado: re(e.enunciado),
+      apartados: e.apartados.map((a) => ({ ...a, enunciado: re(a.enunciado), solucion: re(a.solucion), pistas: a.pistas.map(re) })),
+      origen: e.origen, fuente_id, comprobacion: e.comprobacion, estado: "en_revision",
+      notas_profesor: e.notas_profesor ?? (e.subtema ? `Subtema: ${e.subtema}` : null),
+    }, { onConflict: "ref" }).select("id").single();
+    if (error || !fila) { avisos.push(`${e.ref}: ${error?.message ?? "no se pudo guardar"}`); continue; }
+    ids.push(fila.id);
+    if (estadoPrevio.has(e.ref)) {
+      actualizados++;
+      if (estadoPrevio.get(e.ref) === "publicado") avisos.push(`${e.ref}: estaba publicado; vuelve a «en revisión» hasta que lo apruebes de nuevo.`);
+    } else nuevos++;
+    if (e.comprobacion === "no coincide") avisos.push(`${e.ref}: ⚠ las dos resoluciones de la skill no coinciden; revísalo con cuidado.`);
   }
-  return { ok: importados > 0, mensajes: [`${importados} de ${ejercicios.length} ejercicios importados «en revisión».`, ...mensajes] };
+
+  if (tarea && alumnoId) {
+    const { data: t } = await supabase.from("tareas").upsert({ alumno_id: alumnoId, titulo: tarea.titulo, fecha_entrega: tarea.fecha_entrega }, { onConflict: "alumno_id,titulo" }).select("id").single();
+    if (t) await supabase.from("asignaciones").upsert(ids.map((id) => ({ ejercicio_id: id, alumno_id: alumnoId, tarea_id: t.id })), { onConflict: "ejercicio_id,alumno_id" });
+    else avisos.push("No se pudo crear la tarea.");
+  }
+
+  return {
+    ok: ids.length > 0,
+    mensajes: [`${nuevos} nuevos y ${actualizados} actualizados, todos «en revisión». ${tarea ? `Tarea «${tarea.titulo}» asignada.` : ""}`.trim()],
+    avisos,
+  };
 }
