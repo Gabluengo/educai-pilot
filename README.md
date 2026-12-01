@@ -9,7 +9,7 @@ Piloto: Química de 2º de Bachillerato (LOMLOE), orientada a la PAU de Madrid. 
 Next.js 15 (App Router) + TypeScript + Tailwind · KaTeX con mhchem · Supabase (Postgres, Auth, RLS; región UE) · Vercel.
 
 ## Puesta en marcha
-1. `cp .env.example .env.local` y rellena las claves de Supabase.
+1. `cp .env.example .env.local` y rellena la URL del proyecto, la clave publishable (`sb_publishable_...`) y la secret (`sb_secret_...`). Los nombres antiguos (`NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) siguen funcionando.
 2. En Supabase (SQL editor): ejecuta `supabase/migrations/0001_init.sql` y después `supabase/seed.sql` (temario de 12 temas).
 3. Crea tu usuario (Auth > Users) y márcalo como profesor:
    `update public.profiles set rol = 'profesor' where email = 'tu@correo';`
