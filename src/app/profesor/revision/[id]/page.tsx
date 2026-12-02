@@ -1,22 +1,29 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { requerirPerfil } from "@/lib/auth";
 import { Texto } from "@/components/Texto";
 import { Resolutor } from "@/components/Resolutor";
 import type { Apartado } from "@/lib/exercise-schema";
 
-async function cambiarEstado(formData: FormData) {
+async function cambiarEstado(estado: string, formData: FormData) {
   "use server";
   const { supabase } = await requerirPerfil("profesor");
   const id = String(formData.get("id"));
-  const estado = String(formData.get("estado"));
   if (!["borrador", "en_revision", "publicado", "retirado"].includes(estado)) return;
-  await supabase.from("ejercicios").update({ estado, notas_profesor: String(formData.get("notas") ?? "") || null }).eq("id", id);
+  const { data, error } = await supabase.from("ejercicios")
+    .update({ estado, notas_profesor: String(formData.get("notas") ?? "") || null })
+    .eq("id", id).select("id");
+  // Sin error visible el botón parecía «no hacer nada»: ahora se avisa si no se guardó.
+  if (error || !data?.length) redirect(`/profesor/revision/${id}?error=${encodeURIComponent(error?.message ?? "no se guardó (¿sesión o permisos?)")}`);
+  revalidatePath("/profesor/revision");
+  revalidatePath("/profesor");
   redirect("/profesor/revision");
 }
 
-export default async function RevisarEjercicio({ params }: { params: Promise<{ id: string }> }) {
+export default async function RevisarEjercicio({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> }) {
   const { id } = await params;
+  const { error: fallo } = await searchParams;
   const { supabase } = await requerirPerfil("profesor");
   const { data: e } = await supabase.from("ejercicios").select("*").eq("id", id).single();
   if (!e) notFound();
@@ -24,6 +31,7 @@ export default async function RevisarEjercicio({ params }: { params: Promise<{ i
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">
       <Link href="/profesor/revision" className="text-sm underline">← Pendientes</Link>
+      {fallo && <p className="mt-2 rounded bg-red-100 p-2 text-sm text-red-800">No se pudo guardar: {fallo}</p>}
       <h1 className="mt-2 text-xl font-bold">{e.ref} <span className="text-sm font-normal text-slate-500">· {e.estado}</span></h1>
       {e.comprobacion === "no coincide" && <p className="mt-2 rounded bg-amber-100 p-2 text-sm">⚠ Las dos resoluciones de la skill no coinciden. Comprueba la solución.</p>}
       <h2 className="mt-6 text-sm font-semibold uppercase text-slate-500">Vista previa (como la verá el alumno · no guarda nada)</h2>
@@ -41,13 +49,13 @@ export default async function RevisarEjercicio({ params }: { params: Promise<{ i
           </section>
         ))}
       </div>
-      <form action={cambiarEstado} className="mt-6 space-y-3">
+      <form className="mt-6 space-y-3">
         <input type="hidden" name="id" value={e.id} />
         <textarea name="notas" defaultValue={e.notas_profesor ?? ""} placeholder="Notas privadas" className="w-full rounded border p-2 text-sm" rows={2} />
         <div className="flex flex-wrap gap-2">
-          <button name="estado" value="publicado" className="rounded bg-emerald-600 px-4 py-2 text-white">Publicar</button>
-          <button name="estado" value="en_revision" className="rounded border px-4 py-2">Dejar en revisión</button>
-          <button name="estado" value="retirado" className="rounded border px-4 py-2 text-red-700">Retirar</button>
+          <button formAction={cambiarEstado.bind(null, "publicado")} className="rounded bg-emerald-600 px-4 py-2 text-white">Publicar</button>
+          <button formAction={cambiarEstado.bind(null, "en_revision")} className="rounded border px-4 py-2">Dejar en revisión</button>
+          <button formAction={cambiarEstado.bind(null, "retirado")} className="rounded border px-4 py-2 text-red-700">Retirar</button>
         </div>
       </form>
     </main>
