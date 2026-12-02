@@ -6,11 +6,10 @@ import { Texto } from "@/components/Texto";
 import { Resolutor } from "@/components/Resolutor";
 import type { Apartado } from "@/lib/exercise-schema";
 
-async function cambiarEstado(formData: FormData) {
+async function cambiarEstado(estado: string, formData: FormData) {
   "use server";
   const { supabase } = await requerirPerfil("profesor");
   const id = String(formData.get("id"));
-  const estado = String(formData.get("estado"));
   if (!["borrador", "en_revision", "publicado", "retirado"].includes(estado)) return;
   const { data, error } = await supabase.from("ejercicios")
     .update({ estado, notas_profesor: String(formData.get("notas") ?? "") || null })
@@ -50,13 +49,13 @@ export default async function RevisarEjercicio({ params, searchParams }: { param
           </section>
         ))}
       </div>
-      <form action={cambiarEstado} className="mt-6 space-y-3">
+      <form className="mt-6 space-y-3">
         <input type="hidden" name="id" value={e.id} />
         <textarea name="notas" defaultValue={e.notas_profesor ?? ""} placeholder="Notas privadas" className="w-full rounded border p-2 text-sm" rows={2} />
         <div className="flex flex-wrap gap-2">
-          <button name="estado" value="publicado" className="rounded bg-emerald-600 px-4 py-2 text-white">Publicar</button>
-          <button name="estado" value="en_revision" className="rounded border px-4 py-2">Dejar en revisión</button>
-          <button name="estado" value="retirado" className="rounded border px-4 py-2 text-red-700">Retirar</button>
+          <button formAction={cambiarEstado.bind(null, "publicado")} className="rounded bg-emerald-600 px-4 py-2 text-white">Publicar</button>
+          <button formAction={cambiarEstado.bind(null, "en_revision")} className="rounded border px-4 py-2">Dejar en revisión</button>
+          <button formAction={cambiarEstado.bind(null, "retirado")} className="rounded border px-4 py-2 text-red-700">Retirar</button>
         </div>
       </form>
     </main>
