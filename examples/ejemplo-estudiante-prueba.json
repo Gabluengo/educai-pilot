@@ -1,0 +1,226 @@
+{
+  "formato": 1,
+  "asignatura": "quimica-2bach-es",
+  "ejercicios": [
+    {
+      "ref": "Q2B-T3-101",
+      "tema": 3,
+      "subtema": "Tipos de enlace",
+      "tipo": "cuestion",
+      "dificultad": 1,
+      "origen": {
+        "tipo": "ia"
+      },
+      "comprobacion": "coincide",
+      "enunciado": "Para el compuesto $\\ce{NaCl}$:",
+      "apartados": [
+        {
+          "letra": "a",
+          "enunciado": "¿Qué tipo de enlace presenta?",
+          "puntos": 0.5,
+          "respuesta": {
+            "tipo": "opcion",
+            "opciones": [
+              "Iónico",
+              "Covalente polar",
+              "Covalente apolar",
+              "Metálico"
+            ],
+            "correcta": 0
+          },
+          "pistas": [
+            "Compara los tipos de elemento que se unen: un metal y un no metal."
+          ],
+          "solucion": "El sodio es un metal alcalino y el cloro un no metal muy electronegativo: el sodio cede un electrón y se forma un enlace iónico."
+        },
+        {
+          "letra": "b",
+          "enunciado": "¿Conduce la electricidad en estado sólido?",
+          "puntos": 0.5,
+          "respuesta": {
+            "tipo": "opcion",
+            "opciones": [
+              "Sí",
+              "No"
+            ],
+            "correcta": 1
+          },
+          "pistas": [
+            "Para conducir, los iones deben poder moverse."
+          ],
+          "solucion": "En el cristal iónico los iones ocupan posiciones fijas, por lo que no conduce en estado sólido. Sí conduce fundido o disuelto."
+        }
+      ]
+    },
+    {
+      "ref": "Q2B-T3-102",
+      "tema": 3,
+      "subtema": "Estructuras de Lewis",
+      "tipo": "cuestion",
+      "dificultad": 2,
+      "origen": {
+        "tipo": "ia"
+      },
+      "comprobacion": "coincide",
+      "enunciado": "Dibuja mentalmente la estructura de Lewis de la molécula de cloro, $\\ce{Cl2}$.",
+      "apartados": [
+        {
+          "letra": "a",
+          "enunciado": "¿Cuántos pares de electrones no enlazantes hay en total en la molécula?",
+          "puntos": 1,
+          "respuesta": {
+            "tipo": "numerica",
+            "valor": 6,
+            "unidad": "",
+            "margen_pct": 0
+          },
+          "pistas": [
+            "Cada átomo de Cl tiene 7 electrones de valencia.",
+            "Uno de cada átomo se usa en el enlace."
+          ],
+          "solucion": "Cada Cl aporta 7 electrones de valencia; comparten 1 par (enlace sencillo). A cada átomo le quedan 6 electrones, es decir, 3 pares no enlazantes. En total: 3 + 3 = 6 pares."
+        },
+        {
+          "letra": "b",
+          "enunciado": "¿Es una molécula polar?",
+          "puntos": 1,
+          "respuesta": {
+            "tipo": "opcion",
+            "opciones": [
+              "Sí",
+              "No"
+            ],
+            "correcta": 1
+          },
+          "pistas": [
+            "¿Hay diferencia de electronegatividad entre los dos átomos?"
+          ],
+          "solucion": "Los dos átomos son iguales, no hay diferencia de electronegatividad y el enlace es apolar; la molécula es apolar."
+        }
+      ]
+    },
+    {
+      "ref": "Q2B-T3-103",
+      "tema": 3,
+      "subtema": "Geometría molecular",
+      "tipo": "problema",
+      "dificultad": 3,
+      "origen": {
+        "tipo": "ia"
+      },
+      "comprobacion": "coincide",
+      "enunciado": "Para la molécula de dióxido de carbono, $\\ce{CO2}$:",
+      "apartados": [
+        {
+          "letra": "a",
+          "enunciado": "¿Cuántos enlaces dobles tiene la estructura de Lewis?",
+          "puntos": 0.5,
+          "respuesta": {
+            "tipo": "numerica",
+            "valor": 2,
+            "unidad": "",
+            "margen_pct": 0
+          },
+          "pistas": [
+            "El carbono necesita completar su octeto con cuatro electrones compartidos.",
+            "Cada oxígeno comparte dos pares con el carbono."
+          ],
+          "solucion": "La estructura es O=C=O: hay dos enlaces dobles, uno de cada oxígeno con el carbono."
+        },
+        {
+          "letra": "b",
+          "enunciado": "Según la TRPECV, ¿cuál es su geometría molecular?",
+          "puntos": 0.5,
+          "respuesta": {
+            "tipo": "opcion",
+            "opciones": [
+              "Lineal",
+              "Angular",
+              "Plana trigonal",
+              "Tetraédrica"
+            ],
+            "correcta": 0
+          },
+          "pistas": [
+            "Cuenta las regiones de densidad electrónica alrededor del carbono."
+          ],
+          "solucion": "Alrededor del C hay 2 regiones de densidad electrónica (los dos enlaces dobles) y ningún par libre: la geometría es lineal."
+        },
+        {
+          "letra": "c",
+          "enunciado": "Justifica por qué la molécula es apolar aunque los enlaces C=O sean polares.",
+          "puntos": 1,
+          "respuesta": {
+            "tipo": "abierta"
+          },
+          "pistas": [
+            "Piensa en la dirección de los dos momentos dipolares."
+          ],
+          "solucion": "Cada enlace C=O es polar, pero la geometría es lineal y simétrica, así que los dos momentos dipolares tienen el mismo módulo y sentido opuesto y se anulan: el momento dipolar total es cero."
+        }
+      ]
+    },
+    {
+      "ref": "Q2B-T3-104",
+      "tema": 3,
+      "subtema": "Geometría molecular",
+      "tipo": "problema",
+      "dificultad": 3,
+      "origen": {
+        "tipo": "ia"
+      },
+      "comprobacion": "coincide",
+      "enunciado": "Para la molécula de agua, $\\ce{H2O}$:",
+      "apartados": [
+        {
+          "letra": "a",
+          "enunciado": "¿Cuántos pares de electrones no enlazantes tiene el átomo de oxígeno?",
+          "puntos": 0.5,
+          "respuesta": {
+            "tipo": "numerica",
+            "valor": 2,
+            "unidad": "",
+            "margen_pct": 0
+          },
+          "pistas": [
+            "El oxígeno tiene 6 electrones de valencia.",
+            "Dos de ellos forman enlaces con los hidrógenos."
+          ],
+          "solucion": "El O tiene 6 electrones de valencia: 2 se usan en los enlaces O–H y quedan 4, es decir, 2 pares no enlazantes."
+        },
+        {
+          "letra": "b",
+          "enunciado": "Indica el valor aproximado, en grados, del ángulo H–O–H.",
+          "puntos": 1,
+          "respuesta": {
+            "tipo": "numerica",
+            "valor": 104.5,
+            "unidad": "°",
+            "margen_pct": 2
+          },
+          "pistas": [
+            "Alrededor del O hay 4 pares: la geometría electrónica es tetraédrica (109,5°), pero los pares libres repelen más."
+          ],
+          "solucion": "Los dos pares no enlazantes comprimen el ángulo respecto al tetraedro ideal: el valor experimental es 104,5°."
+        },
+        {
+          "letra": "c",
+          "enunciado": "Explica por qué el agua es una molécula polar.",
+          "puntos": 1,
+          "respuesta": {
+            "tipo": "abierta"
+          },
+          "pistas": [
+            "Fíjate en la geometría y en la diferencia de electronegatividad O–H."
+          ],
+          "solucion": "Los enlaces O–H son polares (el O es más electronegativo) y la molécula es angular, por lo que los momentos dipolares no se anulan: la molécula es polar."
+        }
+      ]
+    }
+  ],
+  "tarea": {
+    "titulo": "Repaso de enlace: prueba de la web",
+    "alumno": "Estudiante de prueba",
+    "fecha_entrega": "2026-12-11"
+  }
+}
