@@ -28,8 +28,10 @@ export default async function PanelAlumno() {
               <li key={t.id} className="rounded border bg-white p-3">
                 <div className="font-medium">{t.titulo} <span className="text-sm font-normal text-slate-500">· entrega {t.fecha_entrega}</span></div>
                 <div className="mt-1 flex flex-wrap gap-2 text-sm">
-                  {(t.asignaciones as unknown as { ejercicios: { id: string; ref: string } | null }[]).flatMap((a) => (a.ejercicios ? [a.ejercicios] : [])).map((e) => (
-                    <Link key={e.id} className="underline" href={`/alumno/ejercicio/${e.id}`}>{e.ref}</Link>
+                  {(t.asignaciones as unknown as { ejercicios: { id: string; ref: string } | null }[]).map((a, i) => (
+                    a.ejercicios
+                      ? <Link key={a.ejercicios.id} className="underline" href={`/alumno/ejercicio/${a.ejercicios.id}`}>{a.ejercicios.ref}</Link>
+                      : <span key={`rev-${i}`} className="rounded bg-amber-50 px-2 text-amber-800">Un ejercicio en revisión: vuelve a mirar más tarde</span>
                   ))}
                 </div>
               </li>
