@@ -21,6 +21,7 @@ export default async function PanelProfesor() {
   const { supabase } = await requerirPerfil("profesor");
   const estados = ["en_revision", "publicado", "borrador", "retirado"] as const;
   const cuentas = await Promise.all(estados.map((s) => supabase.from("ejercicios").select("id", { count: "exact", head: true }).eq("estado", s)));
+  const { count: porCorregir } = await supabase.from("intentos").select("id", { count: "exact", head: true }).eq("resultado", "pendiente");
   const { count: reportes } = await supabase.from("reportes").select("id", { count: "exact", head: true }).eq("estado", "abierto");
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">
@@ -33,6 +34,7 @@ export default async function PanelProfesor() {
       <nav className="mt-6 flex flex-wrap gap-3">
         <Link className="rounded bg-slate-900 px-4 py-2 text-white" href="/profesor/importar">Importar ejercicios</Link>
         <Link className="rounded border px-4 py-2" href="/profesor/revision">Revisar ({cuentas[0].count ?? 0})</Link>
+        <Link className="rounded border px-4 py-2" href="/profesor/correcciones">Corregir respuestas ({porCorregir ?? 0})</Link>
         <Link className="rounded border px-4 py-2" href="/profesor/progreso">Progreso y reportes ({reportes ?? 0})</Link>
       </nav>
       <section className="mt-10">

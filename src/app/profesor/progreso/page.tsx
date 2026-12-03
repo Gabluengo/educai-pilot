@@ -16,7 +16,7 @@ export default async function Progreso() {
     supabase.from("profiles").select("id, nombre").eq("rol", "alumno"),
     supabase.from("eventos").select("user_id, tipo, creado_en").gte("creado_en", desde),
     supabase.from("intentos").select("alumno_id, resultado, pistas_usadas, vio_solucion, creado_en").gte("creado_en", desde),
-    supabase.from("reportes").select("id, tipo, mensaje, estado, ejercicios(ref)").eq("estado", "abierto").order("creado_en"),
+    supabase.from("reportes").select("id, tipo, mensaje, estado, ejercicio_id, ejercicios(ref)").eq("estado", "abierto").order("creado_en"),
     supabase.from("valoraciones").select("pulgar"),
   ]);
   return (
@@ -45,7 +45,10 @@ export default async function Progreso() {
       <ul className="mt-2 space-y-3">
         {(reportes ?? []).map((r) => (
           <li key={r.id} className="rounded border bg-white p-3 text-sm">
-            <div className="text-slate-500">{(r.ejercicios as unknown as { ref: string } | null)?.ref} · {r.tipo}</div>
+            <div className="text-slate-500">
+              <Link className="underline" href={`/profesor/revision/${r.ejercicio_id}`}>{(r.ejercicios as unknown as { ref: string } | null)?.ref}</Link> · {r.tipo}
+              {r.tipo === "error" && <span className="ml-2 text-xs">(el ejercicio está retirado a revisión: corrígelo, impórtalo y publícalo de nuevo)</span>}
+            </div>
             <p className="mt-1">{r.mensaje}</p>
             <form action={responder} className="mt-2 flex gap-2">
               <input type="hidden" name="id" value={r.id} />

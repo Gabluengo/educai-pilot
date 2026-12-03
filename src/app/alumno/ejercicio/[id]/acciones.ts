@@ -10,10 +10,11 @@ export async function registrarEvento(ejercicioId: string, tipo: Tipo, apartado:
 
 export async function guardarIntento(i: {
   ejercicioId: string; apartado: string; respuesta: unknown;
-  resultado: "correcto" | "incorrecto" | "autoevaluado"; pistas: number; vioSolucion: boolean;
+  resultado: "correcto" | "incorrecto" | "autoevaluado" | "pendiente"; pistas: number; vioSolucion: boolean;
   comoFue: "bien" | "con_ayuda" | "mal" | null;
 }) {
   const { supabase, perfil } = await requerirPerfil("alumno");
+  if (i.resultado === "pendiente" && (typeof i.respuesta !== "string" || !i.respuesta.trim() || i.respuesta.length > 5000)) return { ok: false };
   const { error } = await supabase.from("intentos").insert({
     alumno_id: perfil.id, ejercicio_id: i.ejercicioId, apartado: i.apartado, respuesta: i.respuesta,
     resultado: i.resultado, pistas_usadas: i.pistas, vio_solucion: i.vioSolucion, como_fue: i.comoFue,
